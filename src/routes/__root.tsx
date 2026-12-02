@@ -10,6 +10,12 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { AppStateProvider, useAppState } from "../state/AppStateProvider";
+import { AppSidebar } from "../components/app/AppSidebar";
+import { SidebarProvider, SidebarTrigger } from "../components/ui/sidebar";
+import { Toaster } from "../components/ui/sonner";
+import { Button } from "../components/ui/button";
+import { formatDateFi } from "../domain/time";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -81,11 +87,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Kotova SmartShift" },
+      { name: "description", content: "Siivousyrityksen vuorosuunnittelu ja asiakaskannattavuus (demo)" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Kotova SmartShift" },
+      { property: "og:description", content: "Siivousyrityksen vuorosuunnittelu ja asiakaskannattavuus (demo)" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -106,7 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fi">
       <head>
         <HeadContent />
       </head>
@@ -124,7 +130,41 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AppStateProvider>
+        <SidebarProvider>
+          <div className="flex min-h-screen w-full">
+            <AppSidebar />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <AppHeader />
+              <main className="flex-1 p-4 md:p-6">
+                <Outlet />
+              </main>
+            </div>
+          </div>
+          <Toaster richColors />
+        </SidebarProvider>
+      </AppStateProvider>
     </QueryClientProvider>
+  );
+}
+
+/** Top bar: sidebar toggle, the demo's "today" and demo reset. */
+function AppHeader() {
+  const { state, resetDemo } = useAppState();
+  return (
+    <header className="flex h-12 items-center gap-3 border-b px-3">
+      <SidebarTrigger />
+      <span className="text-sm text-muted-foreground">Demopäivä: {formatDateFi(state.demoToday)}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        className="ml-auto"
+        onClick={() => {
+          if (window.confirm("Palautetaanko demotiedot alkutilaan? Kaikki muutokset poistetaan.")) resetDemo();
+        }}
+      >
+        Palauta demotiedot
+      </Button>
+    </header>
   );
 }
