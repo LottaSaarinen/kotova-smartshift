@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppState } from "@/state/AppStateProvider";
-import { assignVisit, cancelVisit, recordActualTime, startVisit } from "@/domain/commands";
+import { assignVisit, cancelVisit, reportEmployeeObstacle, recordActualTime, startVisit } from "@/domain/commands";
 import { validateAssignment } from "@/domain/scheduling/validation";
 import { formatDateFi, formatTime, parseTime } from "@/domain/time";
 import { formatEuro } from "@/domain/money";
@@ -78,8 +78,11 @@ export function VisitPanel({ visitId, onClose }: { visitId: string; onClose: () 
             </Button>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <Input aria-label="Peruutuksen syy" className="w-64" placeholder="Peruutuksen syy" value={reason} onChange={(e) => setReason(e.target.value)} />
-            <Button size="sm" variant="destructive" onClick={() => notify(run((s, now) => cancelVisit(s, visit.id, reason, now)), "Käynti peruttu")}>Peru käynti</Button>
+            <Input aria-label="Peruutuksen syy" className="w-64" placeholder="Syy (pakollinen)" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Button size="sm" variant="destructive" onClick={() => notify(run((s, now) => cancelVisit(s, visit.id, reason, now)), "Asiakkaan peruutus kirjattu, työaika vapautui")}>Asiakas perui</Button>
+            {visit.status === "planned" && (
+              <Button size="sm" variant="outline" onClick={() => notify(run((s, now) => reportEmployeeObstacle(s, visit.id, reason, now)), "Käynti siirretty poikkeamiin sijaishakuun")}>Työntekijän este</Button>
+            )}
           </div>
         </>
       )}

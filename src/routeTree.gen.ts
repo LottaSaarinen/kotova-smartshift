@@ -10,11 +10,35 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HenkilotRouteImport } from './routes/henkilot'
+import { Route as KannattavuusRouteImport } from './routes/kannattavuus'
+import { Route as LokiRouteImport } from './routes/loki'
+import { Route as PoikkeamatRouteImport } from './routes/poikkeamat'
 import { Route as VuorotRouteImport } from './routes/vuorot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HenkilotRoute = HenkilotRouteImport.update({
+  id: '/henkilot',
+  path: '/henkilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KannattavuusRoute = KannattavuusRouteImport.update({
+  id: '/kannattavuus',
+  path: '/kannattavuus',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LokiRoute = LokiRouteImport.update({
+  id: '/loki',
+  path: '/loki',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoikkeamatRoute = PoikkeamatRouteImport.update({
+  id: '/poikkeamat',
+  path: '/poikkeamat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VuorotRoute = VuorotRouteImport.update({
@@ -25,27 +49,51 @@ const VuorotRoute = VuorotRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/henkilot': typeof HenkilotRoute
+  '/kannattavuus': typeof KannattavuusRoute
+  '/loki': typeof LokiRoute
+  '/poikkeamat': typeof PoikkeamatRoute
   '/vuorot': typeof VuorotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/henkilot': typeof HenkilotRoute
+  '/kannattavuus': typeof KannattavuusRoute
+  '/loki': typeof LokiRoute
+  '/poikkeamat': typeof PoikkeamatRoute
   '/vuorot': typeof VuorotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/henkilot': typeof HenkilotRoute
+  '/kannattavuus': typeof KannattavuusRoute
+  '/loki': typeof LokiRoute
+  '/poikkeamat': typeof PoikkeamatRoute
   '/vuorot': typeof VuorotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/vuorot'
+  fullPaths:
+    '/' | '/henkilot' | '/kannattavuus' | '/loki' | '/poikkeamat' | '/vuorot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/vuorot'
-  id: '__root__' | '/' | '/vuorot'
+  to: '/' | '/henkilot' | '/kannattavuus' | '/loki' | '/poikkeamat' | '/vuorot'
+  id:
+    | '__root__'
+    | '/'
+    | '/henkilot'
+    | '/kannattavuus'
+    | '/loki'
+    | '/poikkeamat'
+    | '/vuorot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HenkilotRoute: typeof HenkilotRoute
+  KannattavuusRoute: typeof KannattavuusRoute
+  LokiRoute: typeof LokiRoute
+  PoikkeamatRoute: typeof PoikkeamatRoute
   VuorotRoute: typeof VuorotRoute
 }
 
@@ -56,6 +104,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/henkilot': {
+      id: '/henkilot'
+      path: '/henkilot'
+      fullPath: '/henkilot'
+      preLoaderRoute: typeof HenkilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kannattavuus': {
+      id: '/kannattavuus'
+      path: '/kannattavuus'
+      fullPath: '/kannattavuus'
+      preLoaderRoute: typeof KannattavuusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loki': {
+      id: '/loki'
+      path: '/loki'
+      fullPath: '/loki'
+      preLoaderRoute: typeof LokiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/poikkeamat': {
+      id: '/poikkeamat'
+      path: '/poikkeamat'
+      fullPath: '/poikkeamat'
+      preLoaderRoute: typeof PoikkeamatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vuorot': {
@@ -70,6 +146,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HenkilotRoute: HenkilotRoute,
+  KannattavuusRoute: KannattavuusRoute,
+  LokiRoute: LokiRoute,
+  PoikkeamatRoute: PoikkeamatRoute,
   VuorotRoute: VuorotRoute,
 }
 export const routeTree = rootRouteImport

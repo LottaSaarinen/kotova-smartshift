@@ -135,3 +135,31 @@ describe("storage", () => {
     expect(loadState(store).idCounter).toBe(0);
   });
 });
+
+describe("cancellation vs employee obstacle", () => {
+  it("customer cancellation frees capacity and recalculates the day", async () => {
+    const { summarizeEmployeeDay } = await import("@/domain/scheduling/dayRoute");
+    const s = createDemoState();
+    const e1 = s.employees.find((e) => e.id === "e1")!;
+    const before = summarizeEmployeeDay(s, e1, DEMO_TODAY);
+    const b = s.visits.find((v) => v.customerId === "c2" && v.date === DEMO_TODAY)!;
+    const r = cancelVisit(s, b.id, "Asiakas perui", NOW);
+    if (!r.ok) throw new Error(r.error);
+    const after = summarizeEmployeeDay(r.state, e1, DEMO_TODAY);
+    expect(before.visitCount).toBe(2);
+    expect(after.visitCount).toBe(1);
+    expect(after.travelMinutes).toBe(20); // home→A→home in Tapiola, 10+10
+    expect(after.totalMinutes).toBeLessThan(before.totalMinutes);
+    expect(after.missingBreak).toBe(false);
+  });
+
+  it("employee obstacle opens an exception with substitutes", async () => {
+    const { reportEmployeeObstacle } = await import("@/domain/commands");
+    const s = createDemoState();
+    const v = s.visits.find((v) => v.customerId === "c1" && v.date === DEMO_TODAY)!;
+    const r = reportEmployeeObstacle(s, v.id, "Auto rikki", NOW);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.exceptions).toHaveLength(1);
+    expect(findSubstitutes(r.state, v.id).candidates.length).toBeGreaterThan(0);
+  });
+});

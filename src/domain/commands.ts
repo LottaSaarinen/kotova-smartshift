@@ -269,3 +269,27 @@ export function updateCustomerPrice(state: AppState, customerId: string, priceCe
   next = withLog(next, now, "customer_updated", customer.name, `${customer.priceCents / 100} €`, `${priceCents / 100} €`, "Hinnanmuutos");
   return { ok: true, state: next };
 }
+
+/**
+ * Employee obstacle for a single visit (e.g. car broke down). Unlike a
+ * customer cancellation, the visit is still owed to the customer: it moves to
+ * `needs_reassignment` and gets an open exception, so it appears in the
+ * substitute search. A customer cancellation uses `cancelVisit`, which frees
+ * the employee's capacity (cancelled visits never occupy time or routes).
+ */
+export function reportEmployeeObstacle(state: AppState, visitId: string, reason: string, now: string): CommandResult {
+  const visit = state.visits.find((v) => v.id === visitId);
+  if (!visit || visit.status !== "planned") return fail("Vain suunnitellulle käynnille voi ilmoittaa esteen.");
+  if (!reason.trim()) return fail("Esteen syy on pakollinen.");
+  let next = replaceVisit(state, { ...visit, status: "needs_reassignment" });
+  const [exceptionId, idCounter] = nextId(next, "exc");
+  next = {
+    ...next,
+    idCounter,
+    exceptions: [
+      ...next.exceptions,
+      { id: exceptionId, kind: "absence", visitId, absenceId: "", status: "open", createdAt: now, resolvedAt: null, resolution: null },
+    ],
+  };
+  return { ok: true, state: withLog(next, now, "visit_updated", describeVisit(state, visit), "Suunniteltu", "Odottaa uudelleenjärjestelyä", `Työntekijän este: ${reason.trim()}`) };
+}
